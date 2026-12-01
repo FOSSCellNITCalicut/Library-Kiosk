@@ -1,7 +1,42 @@
-.venv/                                                                     
-__pycache__/                                                               
-*.py[cod]                                                                  
-frontend/node_modules/                                                     
-frontend/.next/                                                            
-.env*                                                                      
-.DS_Store 
+# ── Python ────────────────────────────────────────────────────────────────────
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ── Environment / secrets ─────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Ed25519 private key (NEVER commit) ────────────────────────────────────────
+kiosk_private.pem
+
+# ── Test / coverage artefacts ─────────────────────────────────────────────────
+.pytest_cache/
+.hypothesis/
+htmlcov/
+.coverage
+coverage.xml
+*.lcov
+
+# ── Frontend ──────────────────────────────────────────────────────────────────
+frontend/node_modules/
+frontend/.next/
+frontend/tsconfig.tsbuildinfo
+
+# ── OS / editor ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+*.swo
+
+# ── Kiro spec tooling (local only) ────────────────────────────────────────────
+.kiro/
