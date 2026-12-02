@@ -68,6 +68,10 @@ READER_ID: str | None = None
 #: How often the background task polls active_books.json (seconds).
 POLL_INTERVAL: float = 1.0
 
+#: How often the signing service regenerates the QR payload (seconds).
+#: Override with the QR_INTERVAL environment variable, e.g. QR_INTERVAL=10
+QR_INTERVAL: float = float(os.environ.get("QR_INTERVAL", "5"))
+
 #: Protects _cached_payload against concurrent reads/writes.
 _payload_lock: asyncio.Lock = asyncio.Lock()
 
@@ -346,6 +350,7 @@ def sign_qr_payload(
         "issued_at": payload.issued_at,
         "nonce": payload.nonce,
         "signature": signature,
+        "qr_interval": QR_INTERVAL,
     }
 
 
@@ -547,7 +552,7 @@ async def polling_loop(
 
         # --- Decide whether to regenerate ---
         transition = detect_transition(previous_items, current_items)
-        scheduled = (now - last_generated_at) >= 5.0
+        scheduled = (now - last_generated_at) >= QR_INTERVAL
 
         if transition or scheduled:
             reason = "transition" if transition else "scheduled"

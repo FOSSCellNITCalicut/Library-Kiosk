@@ -164,9 +164,15 @@ Expected: **3 test files, 11 tests passed**
 |----------|----------|-------------|
 | `KIOSK_PRIVATE_KEY_PATH` | Yes (signing service) | Path to `kiosk_private.pem` |
 | `READER_ID` | Yes (signing service) | Kiosk identifier string, e.g. `kiosk-01` |
+| `QR_INTERVAL` | No | QR regeneration interval in seconds (default `5`) |
 | `ACTIVE_BOOKS_PATH` | No | Path to `active_books.json` (defaults to `active_books.json`) |
 
-`start_all.sh` sets all three automatically using the key generated in setup step 3.
+`start_all.sh` sets all four automatically using the key generated in setup step 3. To change the QR interval without editing any code:
+
+```bash
+QR_INTERVAL=10 ./start_all.sh   # regenerate every 10 seconds
+QR_INTERVAL=2  ./start_all.sh   # regenerate every 2 seconds (faster for testing)
+```
 
 ## Security notes
 - The signing service binds to `127.0.0.1:8001` only — it is never externally reachable.

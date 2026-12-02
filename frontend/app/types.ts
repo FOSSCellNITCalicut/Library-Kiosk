@@ -6,6 +6,7 @@ export interface QRPayload {
   issued_at: number;      // Unix timestamp (seconds)
   nonce: string;          // Base64url string, ≥22 chars
   signature: string;      // Base64url Ed25519 signature
+  qr_interval: number;    // QR regeneration interval in seconds (default 5)
 }
 
 // Error payload returned by the Signing Service on failure

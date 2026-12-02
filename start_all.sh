@@ -24,6 +24,7 @@ fi
 # Default key paths (override via env vars if needed)
 KIOSK_PRIVATE_KEY_PATH="${KIOSK_PRIVATE_KEY_PATH:-$(pwd)/kiosk_private.pem}"
 READER_ID="${READER_ID:-kiosk-01}"
+QR_INTERVAL="${QR_INTERVAL:-5}"  # seconds between QR regenerations; override e.g. QR_INTERVAL=10
 
 # Abort if private key is missing
 if [ ! -f "$KIOSK_PRIVATE_KEY_PATH" ]; then
@@ -50,6 +51,7 @@ BACKEND_PID=$!
 echo -e "${GREEN}Starting signing service on port 8001...${NC}"
 KIOSK_PRIVATE_KEY_PATH="$KIOSK_PRIVATE_KEY_PATH" \
 READER_ID="$READER_ID" \
+QR_INTERVAL="$QR_INTERVAL" \
 ACTIVE_BOOKS_PATH="$(pwd)/active_books.json" \
 python -m backend.signing_service &
 SIGNING_PID=$!
@@ -65,6 +67,7 @@ echo -e "  Backend:        http://localhost:8000"
 echo -e "  Signing service: http://localhost:8001"
 echo -e "  Frontend:       http://localhost:3000"
 echo -e "  Reader ID:      $READER_ID"
+echo -e "  QR interval:    ${QR_INTERVAL}s"
 echo -e "  Private key:    $KIOSK_PRIVATE_KEY_PATH"
 echo -e "\n${YELLOW}Press Ctrl+C to stop all services${NC}"
 

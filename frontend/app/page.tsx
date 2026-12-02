@@ -63,7 +63,7 @@ export default function LibrarianDemoPage() {
 
           // We have a prior payload; check if it has gone stale (>5 s old)
           setLastPayloadTime((prevTime) => {
-            if (prevTime !== null && Date.now() - prevTime > 5000) {
+            if (prevTime !== null && Date.now() - prevTime > (payload?.qr_interval ?? 5) * 1000) {
               setErrorMessage("QR payload is stale — signing service may be down.");
               setStatus("error");
             }
@@ -88,7 +88,7 @@ export default function LibrarianDemoPage() {
     if (status === "error") return; // already in error — don't thrash
 
     const checkStale = setInterval(() => {
-      if (Date.now() - lastPayloadTime > 5000) {
+      if (Date.now() - lastPayloadTime > (payload?.qr_interval ?? 5) * 1000) {
         setErrorMessage("QR payload is stale — signing service may be down.");
         setStatus("error");
       }
@@ -97,9 +97,9 @@ export default function LibrarianDemoPage() {
     return () => clearInterval(checkStale);
   }, [lastPayloadTime, status]);
 
-  // ── Task 10.3: Reset countdown to 5 whenever the payload nonce changes ──────
+  // ── Task 10.3: Reset countdown to payload's qr_interval whenever nonce changes
   useEffect(() => {
-    setCountdown(5);
+    setCountdown(payload?.qr_interval ?? 5);
   }, [payload?.nonce]);
 
   // ── Task 10.3: Tick countdown down by 1 each second, floor at 0 ─────────────
@@ -177,7 +177,7 @@ export default function LibrarianDemoPage() {
                   </div>
                   {/* Countdown timer */}
                   <span className="text-sm font-medium text-blue-600 mt-3">
-                    Refreshes in: {countdown}s
+                    Refreshes in: {countdown}s (every {payload.qr_interval ?? 5}s)
                   </span>
                 </>
               )}
