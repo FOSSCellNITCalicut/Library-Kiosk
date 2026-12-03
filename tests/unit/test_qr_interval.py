@@ -6,11 +6,10 @@ Covers:
   - QR_INTERVAL reads correctly from the environment (int and float strings)
   - Invalid QR_INTERVAL values raise a clear error at import time
   - polling_loop uses QR_INTERVAL, not a hardcoded 5.0
-  - sign_qr_payload includes qr_interval in the returned payload dict
-  - qr_interval value in payload matches the module-level QR_INTERVAL
+  - sign_qr_payload excludes qr_interval from the returned payload dict
   - detect_transition is unaffected by QR_INTERVAL changes
   - Faster intervals (< 5s) produce correctly timestamped, unique payloads
-  - qr_interval is preserved through multiple regeneration cycles
+  - QR_INTERVAL remains configurable across regeneration cycles
 """
 
 import asyncio
@@ -88,28 +87,15 @@ def test_qr_interval_invalid_value_raises():
 
 
 # ---------------------------------------------------------------------------
-# 5. sign_qr_payload includes qr_interval in the returned dict
+# 5. sign_qr_payload excludes qr_interval from the returned dict
 # ---------------------------------------------------------------------------
 
-def test_sign_qr_payload_includes_qr_interval():
-    """sign_qr_payload must return a dict containing the 'qr_interval' key."""
+def test_sign_qr_payload_excludes_qr_interval():
+    """sign_qr_payload must not expose the 'qr_interval' key."""
     import backend.signing_service as ss
     key = _make_key()
     result = ss.sign_qr_payload("kiosk-01", ["12345"], key)
-    assert "qr_interval" in result, "qr_interval missing from signed payload"
-    assert isinstance(result["qr_interval"], (int, float))
-
-
-# ---------------------------------------------------------------------------
-# 6. qr_interval in payload matches module-level QR_INTERVAL
-# ---------------------------------------------------------------------------
-
-def test_sign_qr_payload_qr_interval_matches_module():
-    """qr_interval in payload equals the module-level QR_INTERVAL constant."""
-    ss = _reload_ss("3")
-    key = _make_key()
-    result = ss.sign_qr_payload("kiosk-01", ["12345"], key)
-    assert result["qr_interval"] == ss.QR_INTERVAL == 3.0
+    assert "qr_interval" not in result
 
 
 # ---------------------------------------------------------------------------
@@ -157,7 +143,6 @@ async def test_polling_loop_respects_fast_interval():
         os.unlink(books_path)
 
     assert payload is not None, "No payload generated within 3s at QR_INTERVAL=1"
-    assert payload["qr_interval"] == 1.0
 
 
 # ---------------------------------------------------------------------------

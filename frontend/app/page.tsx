@@ -2,7 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import nitcLogo from "../images/nitc_logo.svg";
+import campusPhoto from "../images/nit.webp";
 import type { QRPayload, ErrorPayload, KioskState, ReaderStatus, SigningServiceResponse } from "./types";
+
+const rawQrInterval = Number(process.env.NEXT_PUBLIC_QR_INTERVAL ?? 5);
+const QR_INTERVAL = Number.isFinite(rawQrInterval) && rawQrInterval > 0 ? rawQrInterval : 5;
 
 // Type guard: if the response has an "error" field it is an ErrorPayload
 function isErrorPayload(data: SigningServiceResponse): data is ErrorPayload {
@@ -26,7 +31,7 @@ export default function LibrarianDemoPage() {
   const [lastPayloadTime, setLastPayloadTime] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [status, setStatus] = useState<KioskState["status"]>("loading");
-  const [countdown, setCountdown] = useState<number>(5);
+  const [countdown, setCountdown] = useState<number>(QR_INTERVAL);
 
   // ── Task 10.8: Derive readerStatus from status + payload ─────────────────
   const readerStatus: ReaderStatus = deriveReaderStatus(status, payload);
@@ -61,9 +66,9 @@ export default function LibrarianDemoPage() {
             return null;
           }
 
-          // We have a prior payload; check if it has gone stale (>5 s old)
+          // We have a prior payload; check if it has gone stale (>QR_INTERVAL seconds old)
           setLastPayloadTime((prevTime) => {
-            if (prevTime !== null && Date.now() - prevTime > (payload?.qr_interval ?? 5) * 1000) {
+            if (prevTime !== null && Date.now() - prevTime > QR_INTERVAL * 1000) {
               setErrorMessage("QR payload is stale — signing service may be down.");
               setStatus("error");
             }
@@ -88,7 +93,7 @@ export default function LibrarianDemoPage() {
     if (status === "error") return; // already in error — don't thrash
 
     const checkStale = setInterval(() => {
-      if (Date.now() - lastPayloadTime > (payload?.qr_interval ?? 5) * 1000) {
+      if (Date.now() - lastPayloadTime > QR_INTERVAL * 1000) {
         setErrorMessage("QR payload is stale — signing service may be down.");
         setStatus("error");
       }
@@ -97,9 +102,9 @@ export default function LibrarianDemoPage() {
     return () => clearInterval(checkStale);
   }, [lastPayloadTime, status]);
 
-  // ── Task 10.3: Reset countdown to payload's qr_interval whenever nonce changes
+  // ── Task 10.3: Reset countdown to QR_INTERVAL whenever nonce changes
   useEffect(() => {
-    setCountdown(payload?.qr_interval ?? 5);
+    setCountdown(QR_INTERVAL);
   }, [payload?.nonce]);
 
   // ── Task 10.3: Tick countdown down by 1 each second, floor at 0 ─────────────
@@ -113,115 +118,99 @@ export default function LibrarianDemoPage() {
   // QR code value: full signed JSON payload (Task 10.5)
   const qrValue = payload ? JSON.stringify(payload) : "";
 
-  // Task 10.8: Status badge config
-  const readerStatusBadge: Record<ReaderStatus, { icon: string; label: string; className: string }> = {
-    connected:    { icon: "🟢", label: "Connected",    className: "bg-green-50 border-green-200 text-green-700" },
-    scanning:     { icon: "🔵", label: "Scanning",     className: "bg-blue-50 border-blue-200 text-blue-700" },
-    disconnected: { icon: "🔴", label: "Disconnected", className: "bg-red-50 border-red-200 text-red-700" },
+  // Task 10.8: Status indicator presentation
+  const readerStatusBadge: Record<ReaderStatus, { label: string; className: string }> = {
+    connected:    { label: "Reader connected",    className: "connected" },
+    scanning:     { label: "Reader scanning",     className: "scanning" },
+    disconnected: { label: "Reader disconnected", className: "disconnected" },
   };
   const badge = readerStatusBadge[readerStatus];
 
   return (
-    <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-8">
-      <div className="bg-white shadow-xl rounded-2xl p-8 max-w-md w-full text-center border border-gray-100">
+    <main className="kiosk-page" style={{ backgroundImage: `url(${campusPhoto.src})` }}>
+      <div className="kiosk-shell">
+        <header className="masthead">
+          <div className="identity">
+            <img className="nitc-logo" src={nitcLogo.src} alt="National Institute of Technology Calicut emblem" />
+            <div>
+              <p className="institution">National Institute of Technology Calicut</p>
+              <h1>Central Library</h1>
+              <p className="station-title">Self-Checkout Station</p>
+            </div>
+          </div>
+          <div className={`reader-status ${badge.className}`} role="status" aria-live="polite">
+            <span className="status-dot" aria-hidden="true" />{badge.label}
+          </div>
+        </header>
 
-        <h1 className="text-2xl font-bold text-gray-800 mb-2">
-          RFID Library Checkout Demo
-        </h1>
-        <p className="text-sm text-gray-500 mb-4">
-          Place books on the reader to update scan state
-        </p>
+        {readerStatus === "disconnected" && (
+          <p className="connection-notice" role="alert">Reader disconnected. Please contact library staff.</p>
+        )}
 
-        {/* Task 10.8: RFID Reader Connection Status Badge (Req 3.6) */}
-        <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm font-medium mb-6 ${badge.className}`}>
-          <span>{badge.icon}</span>
-          <span>{badge.label}</span>
-        </div>
+        <div className="ornament-divider" aria-hidden="true"><span>◆</span></div>
 
-        {/* Live Book Counter Badge */}
-        <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-6">
-          <span className="text-sm font-medium text-blue-600 block">
-            Books Currently on Scan
-          </span>
-          <span className="text-4xl font-extrabold text-blue-700">
-            {payload ? payload.items.length : 0}
-          </span>
-        </div>
+        <div className="content-grid">
+          <section className="instructions" aria-labelledby="instructions-title">
+            <p className="eyebrow">A simple guide</p>
+            <h2 id="instructions-title">How to Check Out</h2>
+            <ol className="steps">
+              <li><span className="step-number">I</span><span>Place all books together on top of the scanner.</span></li>
+              <li><span className="step-number">II</span><span>Scan the QR code using the NITC Library app.</span></li>
+              <li><span className="step-number">III</span><span>Add or remove books from within the app.</span></li>
+              <li><span className="step-number">IV</span><span>Complete checkout within the next 2 minutes.</span></li>
+            </ol>
+            <p className="help-note">Need help? Please ask the library staff.</p>
+          </section>
 
-        {/* Dynamic QR Code Section (Tasks 10.5, 10.8) */}
-        <div className="flex flex-col items-center justify-center bg-gray-50 p-6 rounded-xl border border-gray-200 mb-6">
+          <section className="live-scan" aria-label="Live scan area">
+            <div className="book-count" aria-live="polite">
+              <span className="eyebrow">Books Currently on Scanner</span>
+              <span className="count-number">{payload ? payload.items.length : 0}</span>
+            </div>
 
-          {/* Task 10.8: Loading state — show spinner before first payload (Req 3.8) */}
-          {status === "loading" ? (
-            <p className="text-gray-400 italic py-8 text-lg">⏳ Loading…</p>
-
-          ) : status === "error" && payload === null ? (
-            /* Task 10.8: Error on first load — no prior QR available (Req 3.7) */
-            <p className="text-red-500 italic py-8">
-              {errorMessage ?? "Failed to load QR payload."}
-            </p>
-
-          ) : payload !== null ? (
-            <>
-              {/* Task 10.5: Show QR only when items non-empty; "No books detected" otherwise (Req 3.1, 2.6) */}
-              {payload.items.length === 0 ? (
-                <div className="py-8 text-center">
-                  <p className="text-gray-500 text-base font-medium">No books detected</p>
-                  <p className="text-gray-400 text-sm mt-1">Place books on the RFID reader</p>
-                </div>
-              ) : (
+            <div className="qr-frame">
+              {/* Keep the QR on pure white with a quiet zone for reliable scanning. */}
+              {status === "loading" ? (
+                <p className="state-message">Loading checkout code…</p>
+              ) : status === "error" && payload === null ? (
+                <p className="state-message error-message">{errorMessage ?? "Failed to load QR payload."}</p>
+              ) : payload !== null ? (
                 <>
-                  <div className="bg-white p-3 rounded-lg shadow-sm">
-                    {/* Task 10.5: QRCodeSVG with full JSON payload, minimum 200×200 px (Req 3.1) */}
-                    <QRCodeSVG value={qrValue} size={200} level="M" />
-                  </div>
-                  {/* Countdown timer */}
-                  <span className="text-sm font-medium text-blue-600 mt-3">
-                    Refreshes in: {countdown}s (every {payload.qr_interval ?? 5}s)
-                  </span>
+                  {payload.items.length === 0 ? (
+                    <p className="state-message">No books detected. Place books on the scanner.</p>
+                  ) : (
+                    <QRCodeSVG className="qr-code" value={qrValue} size={280} level="M" />
+                  )}
+                  {payload.items.length > 0 && <span className="qr-caption">Refreshes in {countdown}s</span>}
+                  {status === "error" && (
+                    <p className="degraded-message">{errorMessage ?? "Service may be unavailable — showing last known QR."}</p>
+                  )}
                 </>
-              )}
+              ) : null}
+              <span className="sync-caption">
+                {payload && payload.items.length === 0 ? "Waiting for books…" : payload ? "QR synced with active stack" : ""}
+              </span>
+            </div>
 
-              {/* Task 10.8: Stale / degraded state warning when error but prior payload cached */}
-              {status === "error" && (
-                <p className="text-yellow-600 text-xs mt-2 italic">
-                  {errorMessage ?? "Service may be unavailable — showing last known QR."}
-                </p>
-              )}
-            </>
-          ) : null}
-
-          <span className="text-xs text-gray-400 mt-3 font-mono">
-            {payload && payload.items.length === 0
-              ? "Waiting for books…"
-              : payload
-              ? "QR Synced with Active Stack"
-              : ""}
-          </span>
+            <div className="catalogue-card">
+              <h3>Detected Tags</h3>
+              <div className="tag-list" key={payload?.nonce ?? "empty"} aria-live="polite">
+                {!payload || payload.items.length === 0 ? (
+                  <p className="empty-tags">No books detected. Place books on the scanner.</p>
+                ) : (
+                  <>
+                    {payload.items.slice(0, 20).map((bookId) => (
+                      <div key={bookId} className="tag-entry">{bookId}</div>
+                    ))}
+                    {payload.items.length > 20 && <div className="tag-overflow">(+{payload.items.length - 20} more)</div>}
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
         </div>
 
-        {/* Task 10.6: Book ID list — up to 20 items with overflow indicator (Req 3.5) */}
-        <div className="text-left bg-gray-900 text-gray-200 p-4 rounded-xl font-mono text-xs overflow-x-auto max-h-32">
-          <p className="text-gray-400 mb-1 border-b border-gray-800 pb-1">Detected Tags:</p>
-          {!payload || payload.items.length === 0 ? (
-            <p className="text-gray-500 italic py-1">No items detected</p>
-          ) : (
-            <>
-              {payload.items.slice(0, 20).map((bookId, idx) => (
-                <div key={idx} className="py-0.5 text-green-400">
-                  › {bookId}
-                </div>
-              ))}
-              {/* Task 10.6: Overflow indicator when more than 20 items (Req 3.5) */}
-              {payload.items.length > 20 && (
-                <div className="py-0.5 text-gray-500 italic">
-                  (+{payload.items.length - 20} more)
-                </div>
-              )}
-            </>
-          )}
-        </div>
-
+        <footer className="kiosk-footer">NIT Calicut Central Library <span>·</span> Please return books on or before the due date.</footer>
       </div>
     </main>
   );

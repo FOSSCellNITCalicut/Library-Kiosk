@@ -24,7 +24,7 @@ fi
 # Default key paths (override via env vars if needed)
 KIOSK_PRIVATE_KEY_PATH="${KIOSK_PRIVATE_KEY_PATH:-$(pwd)/kiosk_private.pem}"
 READER_ID="${READER_ID:-kiosk-01}"
-QR_INTERVAL="${QR_INTERVAL:-5}"  # seconds between QR regenerations; override e.g. QR_INTERVAL=10
+QR_INTERVAL="${QR_INTERVAL:-3}"  # seconds between QR regenerations; override e.g. QR_INTERVAL=10
 
 # Abort if private key is missing
 if [ ! -f "$KIOSK_PRIVATE_KEY_PATH" ]; then
@@ -58,7 +58,7 @@ SIGNING_PID=$!
 
 # Start frontend (port 3000)
 echo -e "${GREEN}Starting frontend on port 3000...${NC}"
-cd frontend && npm run dev &
+cd frontend && NEXT_PUBLIC_QR_INTERVAL="$QR_INTERVAL" npm run dev &
 FRONTEND_PID=$!
 cd ..
 

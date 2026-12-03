@@ -350,7 +350,6 @@ def sign_qr_payload(
         "issued_at": payload.issued_at,
         "nonce": payload.nonce,
         "signature": signature,
-        "qr_interval": QR_INTERVAL,
     }
 
 

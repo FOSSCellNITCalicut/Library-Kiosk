@@ -1,3 +1,156 @@
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Serif+4:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --paper: #faf3e3;
+  --paper-dark: #f1e5ca;
+  --ink: #2b2118;
+  --muted-ink: #594a3a;
+  --navy: #1f2a44;
+  --brass: #9a7542;
+  --line: #c9b58e;
+  --green: #3f644c;
+  --red: #8b3e37;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body {
+  color: var(--ink);
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 18px;
+}
+
+.kiosk-page {
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  padding: clamp(16px, 3vh, 36px) clamp(16px, 4vw, 64px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  user-select: none;
+  background-color: #30271e;
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+.kiosk-page::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: rgba(28, 23, 19, .66);
+}
+.kiosk-shell {
+  width: min(1480px, 100%);
+  max-height: 100%;
+  padding: clamp(20px, 3vw, 42px) clamp(22px, 4vw, 56px) 18px;
+  background: var(--paper);
+  border: 4px double var(--brass);
+  box-shadow: 0 20px 60px rgba(0,0,0,.38), inset 0 0 0 5px rgba(176,141,87,.13);
+}
+.masthead { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.identity { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); }
+.nitc-logo { width: 62px; height: 76px; object-fit: contain; flex: none; }
+.institution { margin: 0 0 2px; color: var(--muted-ink); text-transform: uppercase; letter-spacing: .12em; font: 500 14px/1.35 'Source Serif 4', Georgia, serif; }
+h1, h2, h3, p { margin-top: 0; }
+.masthead h1 { margin: 0; color: var(--navy); font: 700 clamp(28px, 3vw, 42px)/1.1 'Libre Baskerville', Georgia, serif; }
+.station-title { margin: 5px 0 0; color: var(--muted-ink); font-size: 19px; letter-spacing: .04em; }
+.reader-status { display: inline-flex; align-items: center; gap: 10px; color: var(--muted-ink); font-size: 17px; white-space: nowrap; }
+.status-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 3px rgba(154,117,66,.17); }
+.reader-status.connected .status-dot { background: var(--green); box-shadow: 0 0 0 3px rgba(63,100,76,.16); }
+.reader-status.disconnected .status-dot { background: var(--red); box-shadow: 0 0 0 3px rgba(139,62,55,.16); }
+.connection-notice { margin: 18px 0 0; padding: 10px 14px; color: #642b26; background: #f0ddd3; border-left: 4px solid var(--red); font-size: 18px; }
+.ornament-divider { position: relative; margin: 22px 0 26px; height: 12px; text-align: center; color: var(--brass); font-size: 12px; line-height: 12px; }
+.ornament-divider::before { content: ''; position: absolute; top: 5px; left: 0; right: 0; border-top: 1px solid var(--line); }
+.ornament-divider span { position: relative; padding: 0 12px; background: var(--paper); }
+.content-grid { display: grid; grid-template-columns: minmax(300px, .82fr) minmax(470px, 1.18fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.eyebrow { display: block; margin: 0; color: var(--brass); font: 700 14px/1.4 'Source Serif 4', Georgia, serif; letter-spacing: .14em; text-transform: uppercase; }
+.instructions { padding: 18px 8px 0 4px; }
+.instructions h2 { margin: 8px 0 24px; color: var(--navy); font: 700 clamp(26px, 2.5vw, 36px)/1.2 'Libre Baskerville', Georgia, serif; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(16px, 2.2vh, 25px); }
+.steps li { display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 14px; font-size: clamp(20px, 1.55vw, 25px); line-height: 1.35; }
+.step-number { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--brass); border-radius: 50%; color: #75572f; font: 700 17px/1 'Libre Baskerville', Georgia, serif; }
+.help-note { margin: 30px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted-ink); font-size: 18px; font-style: italic; }
+.live-scan { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(220px, .9fr); gap: 14px 20px; align-items: start; }
+.book-count { min-height: 88px; padding: 13px 18px; background: var(--paper-dark); border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.book-count .eyebrow { color: var(--navy); font-size: 14px; letter-spacing: .08em; }
+.count-number { min-width: 54px; color: var(--navy); text-align: center; font: 700 48px/.95 'Libre Baskerville', Georgia, serif; transition: opacity .2s ease; }
+.qr-frame { grid-column: 1 / -1; min-height: 340px; padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--brass); outline: 1px solid var(--line); outline-offset: -6px; background: #fff; text-align: center; }
+.qr-code { display: block; max-width: min(100%, 340px); height: auto; shape-rendering: crispEdges; }
+.qr-caption { color: #4e4235; font-size: 17px; }
+.sync-caption { color: #685a49; font: 14px/1.4 'IBM Plex Mono', monospace; }
+.state-message { max-width: 380px; margin: 0; padding: 28px 12px; color: var(--muted-ink); font-size: 20px; }
+.error-message, .degraded-message { color: #71352f; }
+.degraded-message { margin: 0; font-size: 15px; }
+.catalogue-card { grid-column: 1 / -1; padding: 12px 18px 14px; border: 1px solid var(--line); background-color: #f8efd9; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 35px, rgba(154,117,66,.2) 36px); }
+.catalogue-card h3 { margin: 0; padding: 0 0 7px; border-bottom: 1px solid var(--brass); color: var(--navy); font: 700 18px/1.4 'Libre Baskerville', Georgia, serif; letter-spacing: .04em; }
+.tag-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 0 12px; padding: 3px 4px 0; color: #30261d; font: 500 17px/24px 'IBM Plex Mono', 'Courier New', monospace; }
+.tag-entry { min-height: 24px; overflow-wrap: anywhere; }
+.tag-overflow { grid-column: 1 / -1; color: var(--muted-ink); font-size: 15px; font-style: italic; }
+.empty-tags { grid-column: 1 / -1; margin: 0; color: #5b4a38; font: italic 17px/24px 'Source Serif 4', Georgia, serif; }
+.kiosk-footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted-ink); text-align: center; font-size: 15px; }
+.kiosk-footer span { padding: 0 7px; color: var(--brass); }
+
+@media (max-width: 900px) {
+  .kiosk-page { align-items: flex-start; background-attachment: scroll; }
+  .content-grid { grid-template-columns: 1fr; gap: 24px; }
+  .instructions { padding-top: 0; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; }
+  .steps li { font-size: 20px; }
+  .help-note { margin-top: 18px; }
+  .live-scan { grid-template-columns: 1fr 1fr; }
+}
+@media (orientation: portrait) {
+  .kiosk-page { align-items: flex-start; background-attachment: scroll; }
+  .content-grid { grid-template-columns: 1fr; gap: 24px; }
+  .instructions { padding-top: 0; }
+  .live-scan { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .kiosk-page { padding: 10px; }
+  .kiosk-shell { padding: 18px 15px 14px; }
+  .masthead { align-items: flex-start; }
+  .identity { gap: 12px; }
+  .nitc-logo { width: 42px; height: 54px; }
+  .institution { font-size: 11px; letter-spacing: .06em; }
+  .masthead h1 { font-size: 24px; }
+  .station-title { font-size: 16px; }
+  .reader-status { position: absolute; right: 25px; top: 24px; font-size: 0; }
+  .status-dot { width: 12px; height: 12px; }
+  .steps { grid-template-columns: 1fr; gap: 14px; }
+  .steps li { grid-template-columns: 40px 1fr; font-size: 19px; }
+  .step-number { width: 36px; height: 36px; font-size: 14px; }
+  .live-scan { grid-template-columns: 1fr; }
+  .book-count, .qr-frame, .catalogue-card { grid-column: 1; }
+  .qr-frame { min-height: 315px; }
+  .qr-code { width: min(280px, 100%); }
+  .book-count { min-height: 72px; }
+}
+@media (max-height: 850px) and (min-width: 901px) {
+  .kiosk-page { padding-top: 14px; padding-bottom: 14px; }
+  .kiosk-shell { padding-top: 22px; padding-bottom: 12px; }
+  .ornament-divider { margin: 14px 0 16px; }
+  .content-grid { gap: 36px; }
+  .instructions { padding-top: 8px; }
+  .instructions h2 { margin-bottom: 17px; }
+  .steps { gap: 14px; }
+  .steps li { font-size: 21px; }
+  .help-note { margin-top: 19px; }
+  .live-scan { gap: 10px 16px; }
+  .book-count { min-height: 70px; padding: 8px 15px; }
+  .count-number { font-size: 42px; }
+  .qr-frame { min-height: 320px; padding: 12px; }
+  .qr-code { width: 280px; height: 280px; }
+  .catalogue-card { padding-top: 8px; padding-bottom: 9px; }
+  .kiosk-footer { margin-top: 12px; padding-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
